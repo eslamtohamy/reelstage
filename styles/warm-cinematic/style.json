@@ -1,0 +1,57 @@
+{
+  "name": "Warm Cinematic",
+  "description": "Warm cinematic grade, stacked intro title (thin / bold yellow / thin / serif), top key phrases (thin lead-in + yellow serif + hand-drawn underline), small subtitles on a black pill, slow push-in per shot, blurred end card with handle.",
+  "references": [
+    "Build your own reference set with tools/add_style_ref.py."
+  ],
+  "measured_targets": {
+    "note": "Targets measured from reference frames. Match relationships, not absolute values: the reference look is lit by warm practical lamps with shallow depth of field.",
+    "face_luma": [
+      87,
+      119
+    ],
+    "face_r_minus_b": [
+      56,
+      83
+    ],
+    "face_chroma": [
+      56,
+      83
+    ],
+    "background_luma": [
+      81,
+      178
+    ],
+    "background_r_minus_b": [
+      61,
+      68
+    ],
+    "rule": "background at or just below face level and warm; skin warm but natural (aim R-B ~45-50 on flat-lit footage, not the reference's +83)"
+  },
+  "grade": {
+    "mode": "subject",
+    "feather": 1,
+    "subject": "colortemperature=temperature=5200:mix=0.55,eq=saturation=1.02:brightness=-0.02:gamma=0.98",
+    "background": "eq=brightness=-0.26:contrast=0.95:saturation=1.25:gamma=0.95,colorbalance=rs=0.16:gs=0.05:bs=-0.16:rm=0.20:gm=0.06:bm=-0.20:rh=0.12:gh=0.03:bh=-0.14",
+    "finish": "curves=all='0/0 0.25/0.21 0.75/0.76 1/0.98',vignette=PI/4.6",
+    "erode": 0,
+    "mask_note": "Matte edge vs phone sharpening line: dilate 1 + feather 1 (0 = dark rim, 2 = light halo).",
+    "dilate": 1,
+    "tuned_on": "Vertical phone footage in a bright, flat-lit office (wall brighter than face). Re-check with --still + measure_color.py on new footage."
+  },
+  "end_card_seconds": 2.5,
+  "content_used": [
+    "hook.lead/key/tail/note",
+    "hook.covers_lines",
+    "count.lead/key",
+    "questions[].lead/text",
+    "cta.line",
+    "cta.handle",
+    "hook.note"
+  ],
+  "learned": [
+    "Whole-frame warm grade on a bright flat office crushes the face to orange; grade subject and background separately.",
+    "The Amiri font subset has no brackets: '(' and ')' render mirrored. No brackets in Amiri text.",
+    "Yellow on a light wall needs a dark glow behind it to pass contrast."
+  ]
+}

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Classic</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Cairo"; font-weight: 600; src: url("assets/fonts/cairo-600.woff2") format("woff2"); }
+      @font-face { font-family: "Cairo"; font-weight: 800; src: url("assets/fonts/cairo-800.woff2") format("woff2"); }
+      @font-face { font-family: "Cairo"; font-weight: 900; src: url("assets/fonts/cairo-900.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 700; src: url("assets/fonts/inter-700.woff2") format("woff2"); }
+      :root { --cyan: #2ec5ea; --blue: #2f6fd6; --ink: #141a24; }
+      body { margin: 0; background: var(--ink); font-family: "Cairo", sans-serif; }
+      .pill, .cap, .end-line { direction: rtl; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--ink); }
+      #a-roll { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .top { position: absolute; left: 70px; right: 70px; top: 250px; display: flex; justify-content: center; }
+      .pill { display: flex; align-items: center; gap: 26px; padding: 22px 40px 26px; border-radius: 34px; background: rgba(20,26,36,0.82);
+              border: 3px solid rgba(46,197,234,0.55); box-shadow: 0 18px 50px rgba(0,0,0,0.35); color: #fff; opacity: 0; }
+      .hook-text { font-weight: 900; font-size: 74px; line-height: 1.15; text-align: center; }
+      .hook-text .hl { color: var(--cyan); }
+      .hook-text span.line { display: block; }
+      .num { flex: none; width: 104px; height: 104px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+             background: linear-gradient(135deg, var(--cyan), var(--blue)); font-weight: 900; font-size: 64px; color: #fff; line-height: 1; }
+      .q-label { font-weight: 800; font-size: 54px; line-height: 1.25; }
+      .q-label small { display: block; font-weight: 600; font-size: 34px; color: var(--cyan); }
+      .badge-text { font-weight: 900; font-size: 64px; }
+      #captions { position: absolute; left: 60px; right: 60px; top: 1290px; height: 260px; }
+      .cap { position: absolute; inset: 0; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 0 22px; opacity: 0;
+             font-weight: 900; font-size: 78px; line-height: 1.2; color: #fff;
+             text-shadow: 0 4px 0 rgba(0,0,0,0.6), 0 0 18px rgba(0,0,0,0.75), 0 0 40px rgba(0,0,0,0.45); }
+      .w { display: inline-block; }
+      #end { position: absolute; inset: 0; }
+      .end-bg { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 40%, #1f2a3a 0%, var(--ink) 70%); }
+      .end-inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; }
+      .end-inner img { width: 620px; height: auto; display: block; }
+      .end-line { font-weight: 800; font-size: 56px; color: #fff; }
+      .end-handle { font-family: "Inter", sans-serif; font-weight: 700; font-size: 44px; color: rgba(255,255,255,0.8); letter-spacing: 1px; direction: ltr; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="__TOTAL__">
+      <video id="a-roll" class="clip" src="assets/reel.mp4" playsinline data-has-audio="true" data-start="0" data-duration="__VEND__" data-track-index="0"></video>
+      <div id="pills" data-track-index="1"></div>
+      <div id="captions" data-track-index="2"></div>
+      <section id="end" class="clip" data-start="__VEND__" data-duration="__ENDDUR__" data-track-index="3">
+        <div class="end-bg"></div>
+        <div class="end-inner">
+          <img id="end-logo" class="brand-logo" src="assets/brand/logo.png" alt="" />
+          <div class="end-line" id="end-line"></div>
+          <div class="end-handle" id="end-handle"></div>
+        </div>
+      </section>
+    </div>
+    <script>
+      const DATA = __DATA__;
+      const C = DATA.content, VEND = DATA.vend, $ = (id) => document.getElementById(id);
+      // brand + direction from brand.json
+      (function () {
+        const c = DATA.brand.colors || {}, r = document.documentElement.style;
+        Object.entries(c).forEach(([k, v]) => r.setProperty("--" + k, v));
+        if (DATA.dir === "ltr") { const s = document.createElement("style"); s.textContent = ".rtl,.pill,.cap,.end-line{direction:ltr}"; document.head.appendChild(s); }
+        document.querySelectorAll("img.brand-logo").forEach((i) => { if (!DATA.brand.hasLogo) i.style.display = "none"; });
+      })();
+
+      $("end-line").textContent = C.cta.line; $("end-handle").textContent = C.cta.handle;
+      const tl = gsap.timeline({ paused: true });
+
+      // top pills: hook, count badge, one per question; each holds until the next
+      const mk = (id, html) => { const t = document.createElement("div"); t.className = "top"; t.innerHTML = '<div class="pill" id="' + id + '">' + html + "</div>"; $("pills").appendChild(t); return t; };
+      const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+      const pills = [{ id: "hook", at: 0.125, html: '<div class="hook-text"><span class="line"><span class="hl">' + esc(C.hook.key) + '</span></span><span class="line">' + esc(C.hook.tail) + "</span></div>" },
+                     { id: "badge", at: DATA.at.count, html: '<div class="badge-text">' + esc(C.count.badge) + "</div>" }]
+        .concat(C.questions.map((q) => ({ id: "q" + q.n, at: DATA.at["q" + q.n], html: '<div class="num">' + q.n + '</div><div class="q-label"><small>' + esc(q.label) + "</small>" + esc(q.text) + "</div>" })));
+      pills.forEach((p, i) => {
+        mk(p.id, p.html);
+        const until = p.id === "hook" ? C.hook.end_at : i + 1 < pills.length ? pills[i + 1].at : VEND;
+        tl.fromTo("#" + p.id, { opacity: 0, scale: 0.86, y: -24 }, { opacity: 1, scale: 1, y: 0, duration: 0.35, ease: "back.out(1.7)" }, p.at);
+        tl.to("#" + p.id, { opacity: 0, y: -16, duration: 0.2, ease: "power2.in" }, until - 0.22);
+      });
+
+      // karaoke captions
+      const starts = DATA.lines.map((l) => l[0][1]);
+      DATA.lines.forEach((words, i) => {
+        const cap = document.createElement("div"); cap.className = "cap"; cap.id = "cap-" + i;
+        const spans = words.map(([t], j) => { const s = document.createElement("span"); s.className = "w"; s.id = "cap-" + i + "-" + j; s.textContent = t; cap.appendChild(s); return s; });
+        $("captions").appendChild(cap);
+        const end = i + 1 < DATA.lines.length ? starts[i + 1] : VEND - 0.04;
+        tl.fromTo(cap, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.12, ease: "power2.out" }, starts[i]);
+        tl.set(cap, { opacity: 0 }, end);
+        words.forEach(([, t], j) => {
+          tl.set(spans[j], { color: (DATA.brand.colors || {}).cyan || "#2ec5ea" }, t);
+          tl.set(spans[j], { color: "#ffffff" }, j + 1 < words.length ? words[j + 1][1] : end);
+        });
+      });
+
+      tl.fromTo("#end-logo", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.6, ease: "power3.out" }, VEND + 0.08);
+      tl.fromTo("#end-line", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, VEND + 0.53);
+      tl.fromTo("#end-handle", { opacity: 0 }, { opacity: 1, duration: 0.4 }, VEND + 0.88);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "name": "Podcast Band",
+  "description": "Podcast-clip look: letterboxed picture band on black, muted cool grade, title bar (white + blue line), one word on screen at a time beside the head, white UI cards that stack, faint lowercase wordmark, end card with thumbnail + handle.",
+  "references": [
+    "Build your own reference set with tools/add_style_ref.py."
+  ],
+  "measured_targets": {
+    "note": "Targets measured from reference frames (luma 0-255, R-B = warmth). Match relationships, not absolute values: podcast footage is usually shot dark and horizontal.",
+    "face_luma": 61,
+    "face_r_minus_b": 31,
+    "face_chroma": 33,
+    "background_luma": 72,
+    "background_r_minus_b": -1,
+    "background_chroma": 7,
+    "rule": "background at or slightly above face level, near-neutral grey with a faint green; skin natural and slightly muted"
+  },
+  "grade": {
+    "mode": "subject",
+    "feather": 1,
+    "subject": "eq=saturation=0.88:brightness=-0.035:gamma=0.97",
+    "background": "eq=brightness=-0.27:contrast=0.85:saturation=0.15,colorbalance=rs=-0.03:gs=0.025:bs=-0.005:rm=-0.03:gm=0.03:bm=0.0",
+    "finish": "curves=all='0/0.04 0.5/0.49 1/0.95',vignette=PI/5.5,noise=alls=3:allf=t",
+    "erode": 0,
+    "mask_note": "Matte edge vs phone sharpening line: dilate 1 + feather 1 (0 = dark rim, 2 = light halo).",
+    "dilate": 1,
+    "tuned_on": "Vertical phone footage in a bright, flat-lit office (wall brighter than face). Re-check with --still + measure_color.py on new footage."
+  },
+  "frame": {
+    "crop": [
+      1080,
+      1240,
+      0,
+      260
+    ],
+    "note": "Vertical footage cannot give a wide 4:3 band; a 1080x1240 band keeps head, torso and hands. Shoot horizontal for a true letterbox."
+  },
+  "end_card_seconds": 2.5,
+  "content_used": [
+    "title.main",
+    "title.sub",
+    "questions[].n/label/text",
+    "cta.line",
+    "cta.kicker_pre",
+    "cta.kicker_hl",
+    "cta.handle"
+  ],
+  "learned": [
+    "Grain makes files ~4x larger (128 MB for 22 s); keep noise low.",
+    "Wordmark at 42% opacity fails contrast checks; 62% + soft shadow passes and still reads as faint.",
+    "Handle in an RTL block needs direction: ltr or the @ jumps to the end."
+  ]
+}

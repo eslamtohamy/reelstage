@@ -1,0 +1,12 @@
+# your footage and renders never go in the repo
+reels/*
+!reels/.gitkeep
+refs/
+models/
+vendor/
+brand/logo.png
+*.mp4
+*.mov
+*.wav
+__pycache__/
+.env

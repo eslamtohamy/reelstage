@@ -1,0 +1,23 @@
+{
+  "name": "Classic",
+  "description": "Full-frame footage, dark pill cards at the top (hook, count badge, numbered questions with gradient number), word-by-word highlighted captions in the lower third, logo end card. Colours from brand.json: cyan = accent, blue = accent2, ink = background.",
+  "references": [
+    "Built for a vertical talking-head reel: full frame, pill cards, karaoke captions."
+  ],
+  "grade": {
+    "mode": "none"
+  },
+  "end_card_seconds": 2.5,
+  "content_used": [
+    "hook.key",
+    "hook.tail",
+    "count.badge",
+    "questions[].n/label/text",
+    "cta.line",
+    "cta.handle"
+  ],
+  "learned": [
+    "dir=rtl on <html> renders a black video; RTL goes on text elements only.",
+    "No -webkit-text-stroke on Arabic: it draws lines inside joined letters."
+  ]
+}

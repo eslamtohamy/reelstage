@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Warm Cinematic style</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Cairo"; font-weight: 300; src: url("assets/fonts/cairo-300.woff2") format("woff2"); }
+      @font-face { font-family: "Cairo"; font-weight: 600; src: url("assets/fonts/cairo-600.woff2") format("woff2"); }
+      @font-face { font-family: "Cairo"; font-weight: 900; src: url("assets/fonts/cairo-900.woff2") format("woff2"); }
+      @font-face { font-family: "Amiri"; font-weight: 400; src: url("assets/fonts/amiri-400.woff2") format("woff2"); }
+      @font-face { font-family: "Amiri"; font-weight: 700; src: url("assets/fonts/amiri-700.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 700; src: url("assets/fonts/inter-700.woff2") format("woff2"); }
+      :root { --yellow: #ffc93c; }
+      body { margin: 0; background: #0b0806; font-family: "Cairo", sans-serif; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0b0806; }
+      .rtl { direction: rtl; }
+      #cam { position: absolute; inset: 0; }
+      #a-roll { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .stack { position: absolute; left: 60px; right: 60px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+      .thin { font-weight: 300; font-size: 56px; line-height: 1.25; color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,0.6); }
+      .big { font-weight: 900; font-size: 92px; line-height: 1.15; color: var(--yellow); text-shadow: 0 3px 0 rgba(120,60,0,0.55), 0 0 26px rgba(0,0,0,0.45); }
+      .serif { font-family: "Amiri", serif; font-weight: 400; font-size: 46px; line-height: 1.4; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,0.6); margin-top: 14px; }
+      #intro { top: 1120px; }
+      .kp { top: 250px; opacity: 1; }
+      .kp .thin { font-size: 46px; opacity: 0; }
+      .kp .ys { font-family: "Amiri", serif; font-weight: 700; font-size: 84px; line-height: 1.25; color: var(--yellow); opacity: 0;
+                text-shadow: 0 3px 0 rgba(120,60,0,0.7), 0 0 10px rgba(0,0,0,0.75), 0 0 34px rgba(0,0,0,0.7); }
+      .kp svg { width: 560px; height: 40px; margin-top: -6px; overflow: visible; }
+      .kp path { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; opacity: 0.92; }
+      #subs { position: absolute; left: 80px; right: 80px; top: 1330px; height: 90px; }
+      .sub { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; opacity: 0; }
+      .sub span { background: rgba(0,0,0,0.78); color: #fff; font-weight: 600; font-size: 38px; line-height: 1.35; padding: 4px 18px 8px; border-radius: 10px; }
+      #end { position: absolute; inset: 0; }
+      #end img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      #outro { top: 700px; }
+      #outro .handle { font-family: "Inter", sans-serif; font-weight: 700; font-size: 74px; color: var(--yellow); direction: ltr;
+                       text-shadow: 0 3px 0 rgba(120,60,0,0.55), 0 0 26px rgba(0,0,0,0.45); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="__TOTAL__">
+      <div id="cam">
+        <video id="a-roll" class="clip" src="assets/reel.mp4" playsinline data-has-audio="true" data-start="0" data-duration="__VEND__" data-track-index="0"></video>
+      </div>
+      <div id="intro" class="stack rtl" data-track-index="1">
+        <div class="thin" id="i1"></div><div class="big" id="i2"></div><div class="thin" id="i3"></div><div class="serif" id="i4"></div>
+      </div>
+      <div id="kps" data-track-index="2"></div>
+      <div id="subs" class="rtl" data-track-index="3"></div>
+      <section id="end" class="clip" data-start="__VEND__" data-duration="__ENDDUR__" data-track-index="4">
+        <img src="assets/still-blur.jpg" alt="" />
+        <div id="outro" class="stack rtl">
+          <div class="thin" id="o1"></div><div class="handle" id="o2"></div><div class="serif" id="o3"></div>
+        </div>
+      </section>
+    </div>
+    <script>
+      const DATA = __DATA__;
+      const C = DATA.content, VEND = DATA.vend, $ = (id) => document.getElementById(id);
+      // brand + direction from brand.json
+      (function () {
+        const c = DATA.brand.colors || {}, r = document.documentElement.style;
+        Object.entries(c).forEach(([k, v]) => r.setProperty("--" + k, v));
+        if (DATA.dir === "ltr") { const s = document.createElement("style"); s.textContent = ".rtl,.pill,.cap,.end-line{direction:ltr}"; document.head.appendChild(s); }
+        document.querySelectorAll("img.brand-logo").forEach((i) => { if (!DATA.brand.hasLogo) i.style.display = "none"; });
+      })();
+
+      $("i1").textContent = C.hook.lead; $("i2").textContent = C.hook.key; $("i3").textContent = C.hook.tail; $("i4").textContent = C.hook.note;
+      $("o1").textContent = C.cta.line; $("o2").textContent = C.cta.handle; $("o3").textContent = C.hook.note;
+      const tl = gsap.timeline({ paused: true });
+
+      const S = DATA.shots.concat([VEND]);
+      for (let i = 0; i + 1 < S.length; i++)
+        tl.fromTo("#cam", { scale: 1.0 }, { scale: 1.035, duration: S[i + 1] - S[i], ease: "none", immediateRender: false }, S[i]);
+
+      ["#i1", "#i2", "#i3", "#i4"].forEach((s, i) =>
+        tl.fromTo(s, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 0.1 + i * 0.18));
+      tl.to("#intro", { opacity: 0, duration: 0.2 }, C.hook.end_at - 0.2);
+
+      // key phrases: count, then each question; each holds until the next one
+      const kps = [{ lead: C.count.lead, key: C.count.key, at: DATA.at.count }]
+        .concat(C.questions.map((q) => ({ lead: q.lead, key: q.text, at: DATA.at["q" + q.n] })));
+      kps.forEach((k, i) => {
+        const until = i + 1 < kps.length ? kps[i + 1].at : VEND;
+        const d = document.createElement("div"); d.className = "stack kp rtl"; d.id = "kp" + i;
+        d.innerHTML = '<div class="thin"></div><div class="ys"></div><svg viewBox="0 0 560 40"><path d="M40 22 C 200 10, 380 34, 520 16" /></svg>';
+        d.querySelector(".thin").textContent = k.lead; d.querySelector(".ys").textContent = k.key;
+        $("kps").appendChild(d);
+        const p = d.querySelector("path"), L = p.getTotalLength();
+        gsap.set(p, { strokeDasharray: L, strokeDashoffset: L });
+        tl.fromTo(d.querySelector(".thin"), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, k.at);
+        tl.fromTo(d.querySelector(".ys"), { opacity: 0, y: 16, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, k.at + 0.12);
+        tl.fromTo(p, { strokeDashoffset: L }, { strokeDashoffset: 0, duration: 0.45, ease: "power2.inOut" }, k.at + 0.45);
+        tl.to([d.querySelector(".thin"), d.querySelector(".ys"), p], { opacity: 0, duration: 0.18 }, until - 0.2);
+      });
+
+      const starts = DATA.lines.map((l) => l[0][1]);
+      DATA.lines.forEach((words, i) => {
+        if (i < C.hook.covers_lines) return;
+        const el = document.createElement("div"); el.className = "sub"; el.id = "s-" + i;
+        const sp = document.createElement("span"); sp.textContent = words.map((w) => w[0]).join(" "); el.appendChild(sp); $("subs").appendChild(el);
+        const end = i + 1 < DATA.lines.length ? starts[i + 1] : VEND - 0.04;
+        tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.08 }, starts[i]);
+        tl.set(el, { opacity: 0 }, end);
+      });
+
+      ["#o1", "#o2", "#o3"].forEach((s, i) =>
+        tl.fromTo(s, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, VEND + 0.08 + i * 0.18));
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

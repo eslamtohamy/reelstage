@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Podcast Band style</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Cairo"; font-weight: 600; src: url("assets/fonts/cairo-600.woff2") format("woff2"); }
+      @font-face { font-family: "Cairo"; font-weight: 800; src: url("assets/fonts/cairo-800.woff2") format("woff2"); }
+      @font-face { font-family: "Cairo"; font-weight: 900; src: url("assets/fonts/cairo-900.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 400; src: url("assets/fonts/inter-400.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 700; src: url("assets/fonts/inter-700.woff2") format("woff2"); }
+      :root { --blue: #4fb6f2; --card-ink: #111; --meta: #6b7280; }
+      body { margin: 0; background: #000; font-family: "Cairo", sans-serif; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #000; }
+      .rtl { direction: rtl; }
+      #a-roll { position: absolute; left: 0; top: 340px; width: 1080px; height: 1240px; object-fit: cover; }
+      #title { position: absolute; left: 40px; right: 40px; top: 120px; height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; }
+      .t1 { font-weight: 800; font-size: 58px; line-height: 1.2; color: #fff; }
+      .t2 { font-weight: 800; font-size: 40px; line-height: 1.3; color: var(--blue); }
+      #mark { position: absolute; top: 372px; right: 34px; text-align: right; font-family: "Inter", sans-serif; font-weight: 400; font-size: 34px; line-height: 0.92; color: rgba(255,255,255,0.62); text-shadow: 0 1px 6px rgba(0,0,0,0.35); }
+      #words { position: absolute; left: 700px; width: 340px; top: 800px; height: 120px; }
+      .word { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0;
+              font-weight: 800; font-size: 62px; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.7), 0 0 22px rgba(0,0,0,0.6); white-space: nowrap; }
+      #cards { position: absolute; left: 40px; top: 1180px; width: 520px; height: 368px; }
+      .card { position: absolute; left: 0; width: 520px; height: 112px; border-radius: 22px; background: #fff;
+              box-shadow: 0 10px 30px rgba(0,0,0,0.35); display: flex; align-items: center; gap: 22px; padding: 0 26px; box-sizing: border-box; opacity: 0; }
+      .ic { flex: none; width: 70px; height: 70px; border-radius: 50%; background: #111; color: #fff; display: flex; align-items: center; justify-content: center;
+            font-family: "Inter", sans-serif; font-weight: 700; font-size: 36px; }
+      .ct { font-weight: 800; font-size: 34px; line-height: 1.15; color: var(--card-ink); }
+      .cm { font-weight: 600; font-size: 26px; line-height: 1.2; color: var(--meta); }
+      #end { position: absolute; inset: 0; background: #000; }
+      .end-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }
+      .e1 { font-weight: 900; font-size: 76px; color: #fff; line-height: 1.1; }
+      .e2 { font-weight: 800; font-size: 56px; color: #fff; line-height: 1.2; }
+      .e2 .hl { background: #1769a8; color: #fff; padding: 0 12px; border-radius: 6px; }
+      .thumb { position: relative; width: 640px; height: 640px; border-radius: 26px; overflow: hidden; }
+      .thumb img.bg { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .thumb img.logo { position: absolute; left: 24px; bottom: 20px; width: 170px; height: auto; }
+      .e3 { direction: ltr; font-family: "Inter", sans-serif; font-weight: 400; font-size: 38px; color: rgba(255,255,255,0.85); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="__TOTAL__">
+      <video id="a-roll" class="clip" src="assets/reel.mp4" playsinline data-has-audio="true" data-start="0" data-duration="__VEND__" data-track-index="0"></video>
+      <section id="title" class="clip rtl" data-start="0" data-duration="__VEND__" data-track-index="1">
+        <div class="t1" id="t1"></div><div class="t2" id="t2"></div>
+      </section>
+      <section id="mark" class="clip" data-start="0" data-duration="__VEND__" data-track-index="2"></section>
+      <div id="words" class="rtl" data-track-index="3"></div>
+      <div id="cards" class="rtl" data-track-index="4"></div>
+      <section id="end" class="clip rtl" data-start="__VEND__" data-duration="__ENDDUR__" data-track-index="5">
+        <div class="end-in">
+          <div class="e1" id="e1"></div>
+          <div class="e2" id="e2"><span id="e2a"></span> <span class="hl" id="e2b"></span></div>
+          <div class="thumb" id="thumb"><img class="bg" src="assets/still.jpg" alt="" /><img class="logo brand-logo" src="assets/brand/logo.png" alt="" /></div>
+          <div class="e3" id="e3"></div>
+        </div>
+      </section>
+    </div>
+    <script>
+      const DATA = __DATA__;
+      const C = DATA.content, VEND = DATA.vend, $ = (id) => document.getElementById(id);
+      // brand + direction from brand.json
+      (function () {
+        const c = DATA.brand.colors || {}, r = document.documentElement.style;
+        Object.entries(c).forEach(([k, v]) => r.setProperty("--" + k, v));
+        if (DATA.dir === "ltr") { const s = document.createElement("style"); s.textContent = ".rtl,.pill,.cap,.end-line{direction:ltr}"; document.head.appendChild(s); }
+        document.querySelectorAll("img.brand-logo").forEach((i) => { if (!DATA.brand.hasLogo) i.style.display = "none"; });
+      })();
+
+      (DATA.brand.wordmark || []).forEach((w) => { const d = document.createElement("div"); d.textContent = w; $("mark").appendChild(d); });
+      $("t1").textContent = C.title.main; $("t2").textContent = "( " + C.title.sub + " )";
+      $("e1").textContent = C.cta.line; $("e2a").textContent = C.cta.kicker_pre; $("e2b").textContent = C.cta.kicker_hl; $("e3").textContent = C.cta.handle;
+      const tl = gsap.timeline({ paused: true });
+
+      const all = DATA.lines.flat(), box = $("words");
+      all.forEach(([w, t], i) => {
+        const el = document.createElement("div"); el.className = "word"; el.id = "w-" + i; el.textContent = w; box.appendChild(el);
+        const end = i + 1 < all.length ? all[i + 1][1] : VEND - 0.04;
+        tl.fromTo(el, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.06, ease: "power1.out" }, t);
+        tl.set(el, { opacity: 0 }, end);
+      });
+
+      C.questions.forEach((q, i) => {
+        const c = document.createElement("div"); c.className = "card"; c.id = "c" + q.n; c.style.top = i * 128 + "px";
+        c.innerHTML = '<div class="ic"></div><div><div class="ct"></div><div class="cm"></div></div>';
+        c.querySelector(".ic").textContent = q.n; c.querySelector(".ct").textContent = q.label; c.querySelector(".cm").textContent = q.text;
+        $("cards").appendChild(c);
+        tl.fromTo(c, { opacity: 0, y: 24, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "power3.out" }, DATA.at["q" + q.n]);
+        tl.set(c, { opacity: 0 }, VEND);
+      });
+
+      tl.fromTo("#t1", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0);
+      tl.fromTo("#t2", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0.15);
+      tl.fromTo("#e1", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, VEND + 0.06);
+      tl.fromTo("#e2", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, VEND + 0.2);
+      tl.fromTo("#thumb", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, VEND + 0.3);
+      tl.fromTo("#e3", { opacity: 0 }, { opacity: 1, duration: 0.3 }, VEND + 0.65);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
